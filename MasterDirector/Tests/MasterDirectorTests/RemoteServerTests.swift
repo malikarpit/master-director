@@ -6,16 +6,17 @@ import Foundation
 final class RemoteServerTests: XCTestCase {
     var matrix: ControlModulationMatrix!
     var server: MasterStudioRemoteServer!
-    let testPort: UInt16 = 18088
+    var testPort: UInt16 = 0
 
     override func setUp() {
         super.setUp()
         matrix = ControlModulationMatrix()
-        server = MasterStudioRemoteServer(port: testPort, modulationMatrix: matrix)
+        // Bind OS-assigned ephemeral port (0) so parallel test execution never collides with EADDRINUSE.
+        server = MasterStudioRemoteServer(port: 0, modulationMatrix: matrix)
         do {
             try server.start()
-            // Allow socket listener to bind
-            Thread.sleep(forTimeInterval: 0.1)
+            testPort = server.boundPort
+            XCTAssertGreaterThan(testPort, 0, "Expected OS-assigned ephemeral port")
         } catch {
             XCTFail("Failed to start test remote server: \(error)")
         }

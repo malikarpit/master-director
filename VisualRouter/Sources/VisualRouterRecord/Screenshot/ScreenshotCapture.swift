@@ -15,7 +15,8 @@ private let logger = Logger(subsystem: "com.visualrouter.record", category: "Scr
 /// Grabs the current processed frame and exports it as PNG, JPEG, TIFF, or HEIF.
 public final class ScreenshotCapture: Sendable {
 
-    private let ciContext: CIContext
+    // CIContext is documented thread-safe for concurrent immutable rendering once constructed.
+    private nonisolated(unsafe) let ciContext: CIContext
 
     public init() {
         self.ciContext = CIContext(options: [.useSoftwareRenderer: false])

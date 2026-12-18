@@ -28,22 +28,53 @@ public final class MasterStudioRemoteServer: @unchecked Sendable {
         self.telemetryBridge = telemetryBridge
     }
 
-    public func start() throws {
+    public var boundPort: UInt16 {
         lock.lock()
         defer { lock.unlock() }
-        guard !isRunning else { return }
+        return listener?.port?.rawValue ?? port
+    }
+
+    public func start() throws {
+        lock.lock()
+        guard !isRunning else {
+            lock.unlock()
+            return
+        }
 
         let params = NWParameters.tcp
         params.allowLocalEndpointReuse = true
-        let nwPort = NWEndpoint.Port(rawValue: port) ?? 8088
-        let newListener = try NWListener(using: params, on: nwPort)
+        let newListener: NWListener
+        if port == 0 {
+            newListener = try NWListener(using: params, on: .any)
+        } else {
+            let nwPort = NWEndpoint.Port(rawValue: port) ?? 8088
+            newListener = try NWListener(using: params, on: nwPort)
+        }
+
+        let readySemaphore = DispatchSemaphore(value: 0)
+        final class OnceFlag: @unchecked Sendable {
+            private let lock = NSLock()
+            private var signaled = false
+            func signalOnce(_ sem: DispatchSemaphore) {
+                lock.lock()
+                defer { lock.unlock() }
+                if !signaled {
+                    signaled = true
+                    sem.signal()
+                }
+            }
+        }
+        let once = OnceFlag()
 
         newListener.stateUpdateHandler = { [weak self] state in
             switch state {
             case .ready:
-                print("[REMOTE-SERVER] Live Studio Web Console running at http://localhost:\(self?.port ?? 8088)/")
+                let activePort = newListener.port?.rawValue ?? self?.port ?? 8088
+                print("[REMOTE-SERVER] Live Studio Web Console running at http://localhost:\(activePort)/")
+                once.signalOnce(readySemaphore)
             case .failed(let error):
                 print("[REMOTE-SERVER] Listener failed with error: \(error)")
+                once.signalOnce(readySemaphore)
             default:
                 break
             }
@@ -56,6 +87,9 @@ public final class MasterStudioRemoteServer: @unchecked Sendable {
         newListener.start(queue: queue)
         self.listener = newListener
         self.isRunning = true
+        lock.unlock()
+
+        _ = readySemaphore.wait(timeout: .now() + .seconds(2))
     }
 
     public func stop() {

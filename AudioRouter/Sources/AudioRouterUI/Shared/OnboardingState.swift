@@ -10,7 +10,7 @@ public final class OnboardingState: ObservableObject {
     public static let shared = OnboardingState()
 
     private let userDefaultsKey = "com.audiorouter.hasCompletedOnboarding"
-    private var observerTask: Task<Void, Never>?
+    private nonisolated(unsafe) var activeObserver: (any NSObjectProtocol)?
 
     @Published public var hasCompletedOnboarding: Bool
     @Published public var permissionStatus: PermissionAuthorizationStatus
@@ -45,12 +45,18 @@ public final class OnboardingState: ObservableObject {
     }
 
     deinit {
-        observerTask?.cancel()
+        if let activeObserver {
+            NotificationCenter.default.removeObserver(activeObserver)
+        }
     }
 
     private func setupActiveObserver() {
-        observerTask = Task { @MainActor [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
+        activeObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
                 self?.refreshPermissionStatus()
             }
         }
