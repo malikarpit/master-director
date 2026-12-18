@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="MasterDirector macOS 15 Swift 6.1.2 CI Verification Scorecard">
+  <defs>
+    <linearGradient id="vcbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d1a"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="320" rx="16" fill="url(#vcbg)" stroke="#1e293b" stroke-width="1.5"/>
+  <text x="32" y="38" fill="#f8fafc" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="18.5" font-weight="700">Verified macOS 15 ARM64 · Swift 6.1.2 CI Matrix (Run #50346984436)</text>
+  <text x="32" y="60" fill="#94a3b8" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif" font-size="12.5">5 / 5 Packages Passing · 428 CI Tests Passed (+31 Opt-In Hardware/DMG Gates) · 4 Release Executables Verified</text>
+
+  <!-- Table header -->
+  <rect x="32" y="78" width="896" height="32" rx="8" fill="#111c32"/>
+  <text x="48" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">PACKAGE</text>
+  <text x="200" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">MATURITY</text>
+  <text x="305" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">SOURCE LOC</text>
+  <text x="435" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">CI TESTS PASSED</text>
+  <text x="640" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">RELEASE BINARIES</text>
+  <text x="835" y="99" fill="#94a3b8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="11.5" font-weight="700">CI TIME</text>
+
+  <!-- Row 1: AudioRouter -->
+  <text x="48" y="136" fill="#34d399" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">AudioRouter</text>
+  <text x="200" y="136" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11.5">Beta</text>
+  <text x="305" y="136" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12">21,777</text>
+  <rect x="435" y="124" width="140" height="14" rx="7" fill="#10b981"/>
+  <text x="583" y="136" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">362 (+31)</text>
+  <text x="640" y="136" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="11">CLI + App ✓</text>
+  <text x="835" y="136" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">1m 35s</text>
+
+  <!-- Row 2: VisualRouter -->
+  <line x1="32" y1="150" x2="928" y2="150" stroke="#1e293b"/>
+  <text x="48" y="176" fill="#38bdf8" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">VisualRouter</text>
+  <text x="200" y="176" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="11.5">Alpha</text>
+  <text x="305" y="176" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12">4,245</text>
+  <rect x="435" y="164" width="38" height="14" rx="7" fill="#38bdf8"/>
+  <text x="482" y="176" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">14 / 14</text>
+  <text x="640" y="176" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">6 Libraries ✓</text>
+  <text x="835" y="176" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">26s</text>
+
+  <!-- Row 3: MasterDirector -->
+  <line x1="32" y1="190" x2="928" y2="190" stroke="#1e293b"/>
+  <text x="48" y="216" fill="#f8fafc" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">MasterDirector</text>
+  <text x="200" y="216" fill="#93c5fd" font-family="ui-monospace,monospace" font-size="11.5">Alpha</text>
+  <text x="305" y="216" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12">2,872</text>
+  <rect x="435" y="204" width="46" height="14" rx="7" fill="#60a5fa"/>
+  <text x="490" y="216" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">17 / 17</text>
+  <text x="640" y="216" fill="#cbd5e1" font-family="ui-monospace,monospace" font-size="11">CLI + App ✓</text>
+  <text x="835" y="216" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">1m 28s</text>
+
+  <!-- Row 4: StreamRouter -->
+  <line x1="32" y1="230" x2="928" y2="230" stroke="#1e293b"/>
+  <text x="48" y="256" fill="#c4b5fd" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">StreamRouter</text>
+  <text x="200" y="256" fill="#ddd6fe" font-family="ui-monospace,monospace" font-size="11.5">Alpha</text>
+  <text x="305" y="256" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12">2,705</text>
+  <rect x="435" y="244" width="48" height="14" rx="7" fill="#a78bfa"/>
+  <text x="492" y="256" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">18 / 18</text>
+  <text x="640" y="256" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">5 Libraries ✓</text>
+  <text x="835" y="256" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">32s</text>
+
+  <!-- Row 5: ControlRouter -->
+  <line x1="32" y1="270" x2="928" y2="270" stroke="#1e293b"/>
+  <text x="48" y="296" fill="#fbbf24" font-family="ui-sans-serif,system-ui,sans-serif" font-size="13" font-weight="700">ControlRouter</text>
+  <text x="200" y="296" fill="#fde68a" font-family="ui-monospace,monospace" font-size="11.5">Alpha</text>
+  <text x="305" y="296" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12">2,639</text>
+  <rect x="435" y="284" width="46" height="14" rx="7" fill="#f59e0b"/>
+  <text x="490" y="296" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700">17 / 17</text>
+  <text x="640" y="296" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11">5 Libraries ✓</text>
+  <text x="835" y="296" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">25s</text>
+</svg>

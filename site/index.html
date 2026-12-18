@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MasterDirector — macOS Swift 6 Real-Time Routing Architecture Lab</title>
+  <meta name="description" content="Interactive 5-package Swift 6 subsystem inspector and real-time A/V lip-sync clock servo simulator for MasterDirector on macOS Apple Silicon." />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090d1a'/%3E%3Crect x='14' y='18' width='8' height='28' rx='4' fill='%2334d399'/%3E%3Crect x='28' y='12' width='8' height='40' rx='4' fill='%2338bdf8'/%3E%3Crect x='42' y='22' width='8' height='24' rx='4' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">MD</span>
+        <span class="brand-text">
+          <strong>MasterDirector</strong>
+          <small>Swift 6 · macOS 14.2+ · v0.4.0-beta</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#subsystems">5-Package Inspector</a>
+        <a href="#clock-lab">A/V Clock Servo</a>
+        <a href="#visuals">Architecture &amp; CI</a>
+        <a href="#quickstart">Build &amp; Test</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="btn btn-ghost">Theme</button>
+        <a class="btn btn-primary" href="https://github.com/malikarpit/master-director" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-row">
+            <span class="pill pill-live"><span class="dot"></span> 5 / 5 Packages Green on macOS 15 Swift 6.1.2 CI</span>
+            <span class="pill">Zero .kext · Zero .dext · SIP Enabled</span>
+          </div>
+          <h1>
+            Driverless macOS routing.<br />
+            <span class="gradient-text">5 Swift 6 packages, 428 CI tests.</span>
+          </h1>
+          <p class="hero-lead">
+            <strong>MasterDirector</strong> unifies per-application Core Audio taps (<code>AudioRouter</code>), Metal visual pipelines (<code>VisualRouter</code>), hardware control ballistics (<code>ControlRouter</code>), and multi-protocol codecs (<code>StreamRouter</code>) under a zero-copy Swift 6 orchestrator.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#subsystems">Inspect 5 Swift Packages ↓</a>
+            <a class="btn btn-secondary" href="#clock-lab">Simulate Lip-Sync Servo</a>
+          </div>
+        </div>
+
+        <aside class="metrics-grid" aria-label="Verified CI metrics">
+          <div class="metric-card">
+            <span class="kicker">Verified CI Tests</span>
+            <strong class="metric-val">428 <small>passed</small></strong>
+            <span class="metric-sub">+31 opt-in hardware/DMG gates</span>
+          </div>
+          <div class="metric-card">
+            <span class="kicker">Swift 6 Codebase</span>
+            <strong class="metric-val">56.7k <small>LOC</small></strong>
+            <span class="metric-sub">34.2k source + 22.5k tests</span>
+          </div>
+          <div class="metric-card">
+            <span class="kicker">Release Binaries</span>
+            <strong class="metric-val">4 <small>built</small></strong>
+            <span class="metric-sub">AudioRouter &amp; MasterDirector CLI + App</span>
+          </div>
+          <div class="metric-card">
+            <span class="kicker">Release Stage</span>
+            <strong class="metric-val">v0.4 <small>beta</small></strong>
+            <span class="metric-sub">AudioRouter Beta · 4 Subsystems Alpha</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 01: INTERACTIVE 5-PACKAGE SUBSYSTEM INSPECTOR -->
+    <section id="subsystems" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 · Modular Swift 6 Package Explorer</span>
+          <h2>Inspect Each Routing Subsystem &amp; Target Graph</h2>
+          <p class="section-sub">
+            Select any of the 5 independently testable Swift 6 packages to inspect its target modules, Apple frameworks, verified CI test results, and exact build commands.
+          </p>
+        </div>
+
+        <div class="chip-row" role="tablist" aria-label="Swift packages">
+          <button type="button" class="chip is-active" data-pkg="AudioRouter">AudioRouter (Beta)</button>
+          <button type="button" class="chip" data-pkg="VisualRouter">VisualRouter (Alpha)</button>
+          <button type="button" class="chip" data-pkg="ControlRouter">ControlRouter (Alpha)</button>
+          <button type="button" class="chip" data-pkg="StreamRouter">StreamRouter (Alpha)</button>
+          <button type="button" class="chip" data-pkg="MasterDirector">MasterDirector (Alpha)</button>
+        </div>
+
+        <div class="panel pkg-panel" id="pkgInspector"></div>
+      </div>
+    </section>
+
+    <!-- 02: INTERACTIVE A/V LIP-SYNC & CLOCK SERVO SIMULATOR -->
+    <section id="clock-lab" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 · MasterDirectorClock Latency &amp; Lip-Sync Budget</span>
+          <h2>Interactive A/V Synchronization &amp; Buffer Latency Calculator</h2>
+          <p class="section-sub">
+            Explore how Core Audio ring-buffer block sizes, Metal video frame queues, and StreamRouter jitter buffers impact end-to-end audio-vs-video alignment and required lip-sync audio delay compensation.
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <h3>Pipeline Timing Parameters</h3>
+            <div class="slider-group">
+              <label><span>Audio Buffer Size (Core Audio IOProc)</span><strong class="mono" id="lblFrames">128 frames</strong></label>
+              <input type="range" id="slFrames" min="64" max="512" step="64" value="128" />
+            </div>
+            <div class="slider-group">
+              <label><span>Audio Sample Rate</span><strong class="mono" id="lblRate">48 kHz</strong></label>
+              <input type="range" id="slRate" min="0" max="1" step="1" value="0" />
+            </div>
+            <div class="slider-group">
+              <label><span>Video Frame Rate (ScreenCaptureKit / Metal)</span><strong class="mono" id="lblFps">60 fps</strong></label>
+              <input type="range" id="slFps" min="0" max="2" step="1" value="1" />
+            </div>
+            <div class="slider-group">
+              <label><span>Video Pipeline Queue Depth</span><strong class="mono" id="lblVDepth">2 frames</strong></label>
+              <input type="range" id="slVDepth" min="1" max="4" step="1" value="2" />
+            </div>
+            <div class="slider-group">
+              <label><span>Network Jitter Buffer (SRT / WebRTC)</span><strong class="mono" id="lblJitter">12 ms</strong></label>
+              <input type="range" id="slJitter" min="0" max="40" step="2" value="12" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Master Clock Servo Output</h3>
+            <div class="servo-grid">
+              <div class="servo-stat">
+                <span class="kicker">Audio Path Latency</span>
+                <strong class="mono" id="outAudioMs">5.33 ms</strong>
+              </div>
+              <div class="servo-stat">
+                <span class="kicker">Video Path Latency</span>
+                <strong class="mono" id="outVideoMs">33.33 ms</strong>
+              </div>
+              <div class="servo-stat">
+                <span class="kicker">Lip-Sync Audio Delay</span>
+                <strong class="mono accent" id="outDelayMs">+28.00 ms</strong>
+              </div>
+              <div class="servo-stat">
+                <span class="kicker">Total E2E Stream Latency</span>
+                <strong class="mono" id="outTotalMs">45.33 ms</strong>
+              </div>
+            </div>
+            <div class="callout" id="servoVerdict"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03: ARCHITECTURE & VERIFIED CI VISUALS -->
+    <section id="visuals" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">03 · Unified Topology &amp; macOS 15 CI Evidence</span>
+          <h2>System Architecture &amp; Swift 6.1.2 Verification Matrix</h2>
+        </div>
+
+        <div class="visual-stack">
+          <figure class="panel visual-card">
+            <img src="./assets/master_director_topology.svg" alt="MasterDirector 5-package unified macOS real-time routing topology" loading="lazy" />
+          </figure>
+          <figure class="panel visual-card">
+            <img src="./assets/verification_matrix.svg" alt="Verified macOS 15 ARM64 Swift 6.1.2 CI matrix across all 5 packages" loading="lazy" />
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04: BUILD & TEST QUICK START -->
+    <section id="quickstart" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">04 · Local Verification on macOS 14.2+ (Xcode 16+ / Swift 6)</span>
+          <h2>Build &amp; Test Every Package Independently</h2>
+        </div>
+
+        <div class="panel">
+          <div class="qs-tabs" role="tablist">
+            <button type="button" class="qs-tab is-active" data-qs="all">Test All 5 Packages</button>
+            <button type="button" class="qs-tab" data-qs="release">Release CLI &amp; Apps</button>
+            <button type="button" class="qs-tab" data-qs="hw">Local Hardware Tests</button>
+          </div>
+          <div class="qs-code-wrap">
+            <button type="button" id="copyQsBtn" class="btn btn-ghost btn-sm qs-copy">Copy</button>
+            <pre class="code-block" id="qsCode"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div>
+        <strong>MasterDirector</strong> · Driverless macOS Swift 6 Real-Time Routing Suite (v0.4.0-beta)
+        <p class="muted-note">MIT License · Engineered by Arpit.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/malikarpit/master-director" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/malikarpit/master-director/blob/main/docs/AUDIO_ROUTER_SYSTEM_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">Architecture Spec</a>
+        <a href="https://github.com/malikarpit/master-director/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

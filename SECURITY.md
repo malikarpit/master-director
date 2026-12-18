@@ -2,50 +2,17 @@
 
 ## Supported Versions
 
-Security updates are actively provided for the following versions of AudioRouter:
+| Version | Supported |
+| :--- | :---: |
+| `0.4.x-beta` / `main` | Yes |
 
-| Version | Supported          |
-| :---    | :---               |
-| 1.0.x   | :white_check_mark: |
-| < 1.0.0 | :x:                |
+## Security & Privacy Architecture
 
----
+- **100% User-Space Operation:** MasterDirector and AudioRouter require zero `.kext` kernel extensions, zero `.dext` DriverKit extensions, and never require disabling macOS System Integrity Protection (SIP).
+- **Minimal Safari Companion Surface:** `SafariExtension` uses Manifest V3 with `"permissions": ["tabs"]` only — zero `content_scripts`, zero `host_permissions`, zero DOM inspection, and loopback-only (`127.0.0.1`) IPC (enforced by automated tests in `SafariSecurityTests.swift`).
+- **Signing & Notarization Hygiene:** Release signing scripts (`AudioRouter/scripts/notarize_release.sh`) read credentials exclusively from environment variables (`APPLE_ID`, `NOTARY_PASSWORD`, `TEAM_ID`). Never commit certificates, `.p12` files, or notarization credentials.
+- **Local Network Console:** `MasterStudioRemoteServer` binds to localhost/LAN via Apple `Network.framework` for local studio touch control; do not expose its port directly to untrusted public networks without an authenticated reverse proxy.
 
 ## Reporting a Vulnerability
 
-The AudioRouter team takes security and user privacy seriously. If you discover a security vulnerability, please do **NOT** open a public issue on GitHub.
-
-Instead, please report vulnerabilities by emailing:
-
-📧 **`security@audiorouter.app`**
-
-Please include:
-- A detailed description of the vulnerability.
-- Steps to reproduce or proof-of-concept exploit code.
-- Affected macOS version, hardware model, and AudioRouter version.
-- Any potential mitigations you have identified.
-
-### Response Timeline
-- **Initial Response**: Within 48 hours of receipt.
-- **Triage & Assessment**: Within 5 business days.
-- **Coordinated Disclosure**: We request a 90-day embargo period from the date of initial contact before public disclosure, allowing time for remediation and distribution of a security patch.
-
----
-
-## Security Architecture & Privacy Safeguards
-
-AudioRouter is designed from the ground up with defensive security principles:
-
-1. **Strict User Space (Driverless)**:
-   - Operates entirely in macOS user space via Apple's documented Core Audio HAL APIs (`AudioHardwareCreateProcessTap`).
-   - Does not load kernel extensions (`.kext`) or DriverKit extensions (`.dext`).
-   - Does not require disabling System Integrity Protection (SIP).
-2. **Minimal Entitlements**:
-   - Hardened Runtime is enforced on all binaries.
-   - `com.apple.security.get-task-allow` is strictly prohibited in production builds.
-   - Requires explicit user authorization for Screen & System Audio Recording (TCC) and Microphone access.
-3. **Safari Web Extension Isolation**:
-   - The companion Web Extension communicates solely via local WebKit IPC.
-   - It possesses **no DOM access**, **no page content scraping**, **no browsing history recording**, and **transmits no audio buffers**.
-4. **Automated Diagnostic Redaction**:
-   - The diagnostics subsystem automatically scrubs user home directory paths, usernames, macOS serial numbers, and sensitive process arguments prior to export.
+Please report suspected security issues privately via **GitHub Security Advisories** (`Security` → `Report a vulnerability`) rather than opening a public issue. Include affected package, macOS version, and reproduction steps; expect an initial response within 72 hours.

@@ -1,187 +1,159 @@
-# AudioRouter 🎛️
+<div align="center">
 
-[![macOS](https://img.shields.io/badge/macOS-14.2%2B%20Sonoma%20%7C%2015%2B%20Sequoia-black?logo=apple)](https://www.apple.com/macos/)
-[![Apple Silicon](https://img.shields.io/badge/Architecture-Apple%20Silicon%20(M1--M4)-orange)](https://apple.com)
-[![Swift](https://img.shields.io/badge/Swift-5.10%2B-F05138?logo=swift)](https://swift.org)
-[![Driverless](https://img.shields.io/badge/Driverless-100%25%20Core%20Audio-green)](https://developer.apple.com/documentation/coreaudio)
-[![Security](https://img.shields.io/badge/Hardened%20Runtime-Audited-blue)](https://developer.apple.com/documentation/security/hardened_runtime)
-[![Tests](https://img.shields.io/badge/Tests-199%20Passed%20(Mock%2BIntegration)-brightgreen)](https://github.com/audiorouter/audiorouter)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+# MasterDirector
 
-> **Modern, ultra-low-latency, per-application audio routing for macOS.**  
-> Built **100% driverless** using native Core Audio process taps (`AudioHardwareCreateProcessTap`) and aggregate devices.  
-> **Zero kernel extensions (`.kext`). Zero DriverKit extensions (`.dext`). Zero root daemons.**
+**Modular macOS Swift 6 real-time routing suite unifying driverless Core Audio (`AudioRouter`), Metal visual pipelines (`VisualRouter`), hardware control conditioning (`ControlRouter`), multi-protocol streaming (`StreamRouter`), and a zero-copy master orchestrator (`MasterDirector`).**
+
+[![MasterDirector CI (macOS 15 · Swift 6)](https://github.com/malikarpit/master-director/actions/workflows/ci.yml/badge.svg)](https://github.com/malikarpit/master-director/actions/workflows/ci.yml)
+[![Interactive Architecture Lab](https://github.com/malikarpit/master-director/actions/workflows/pages.yml/badge.svg)](https://malikarpit.github.io/master-director/)
+[![Release](https://img.shields.io/github/v/release/malikarpit/master-director?include_prereleases&color=38bdf8)](https://github.com/malikarpit/master-director/releases/tag/v0.4.0-beta)
+[![Swift 6.0+](https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&logoColor=white)](MasterDirector/Package.swift)
+[![macOS 14.2+ Apple Silicon](https://img.shields.io/badge/macOS-14.2%2B%20Apple%20Silicon-black?logo=apple)](MasterDirector/Package.swift)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+<br />
+
+**[Interactive Architecture &amp; Clock Lab](https://malikarpit.github.io/master-director/)** &nbsp;&bull;&nbsp; **[Unified Topology](#unified-architecture)** &nbsp;&bull;&nbsp; **[Subsystem Maturity](#subsystem-maturity--ci-verification)** &nbsp;&bull;&nbsp; **[Build &amp; Test](#quick-start-build--test)** &nbsp;&bull;&nbsp; **[Known Limitations](#known-limitations--roadmap-to-v10)** &nbsp;&bull;&nbsp; **[Architecture Specs](docs/AUDIO_ROUTER_SYSTEM_ARCHITECTURE.md)**
+
+</div>
 
 ---
 
 ## Overview
 
-AudioRouter gives you complete control over your macOS audio pipeline. Route audio from individual desktop applications (Spotify, Safari, Logic, Zoom, etc.) to any output device (Built-in speakers, AirPods, Bluetooth headphones, USB DACs, Multi-channel studio interfaces, or HDMI displays) with independent volume faders, mute controls, decibel metering, visual node-graph routing, and automation.
+**MasterDirector** (`v0.4.0-beta`) is a **100% user-space, Swift 6 strict-concurrency** media routing architecture for macOS 14.2+ (Apple Silicon). Instead of relying on fragile kernel extensions (`.kext`) or DriverKit extensions (`.dext`), it builds directly on native Apple frameworks—**Core Audio Process Taps** (`AudioHardwareCreateProcessTap`), **ScreenCaptureKit**, **Metal**, **VideoToolbox**, and **Network.framework** (`NWListener`)—organized into **5 independently testable Swift packages** (`34,238` source LOC + `22,452` test LOC).
 
-Unlike legacy solutions, AudioRouter operates **strictly in user space** leveraging macOS 14.2+ native Core Audio process taps, eliminating system instability, kernel panics, and the need to disable System Integrity Protection (SIP).
-
----
-
-## Key Features
-
-- 🎧 **Per-Application Process Routing**: Capture and isolate audio at the individual process level without intercepting unwanted system sounds.
-- 🔀 **1→N Fan-Out & N→1 Mix-In**: Send a single source (e.g., Spotify) to multiple outputs simultaneously (e.g., Headphones + Stream Mix), or combine multiple apps into a single target with deterministic mixing.
-- 🎚️ **Mixer UI**: Hardware-grade channel strips with floating-point volume faders, stereo peak meters, solo/mute toggles, and decoupled 30 Hz telemetry.
-- 🕸️ **Graph Routing UI**: Visual node-and-cable routing matrix with drag-and-drop Bezier cables, Cartesian layout separation, and instant visual edge validation.
-- 🧭 **Safari Web Extension Companion**: Distinguishes audio across individual browser tabs with granular metadata while strictly respecting privacy (zero DOM scraping, zero URL telemetry, zero audio data leaves the OS).
-- 🔄 **Profiles & Automation**: Save and transactionally switch complete routing topologies (`⌘P`). Automatic auto-rearming on Bluetooth reconnects, USB hotplugs, and system sleep/wake.
-- 🛡️ **Zero-Leak Hardening**: Verified under simulated test harness conditions across rapid lifecycle transitions and continuous soak testing ($\beta_1 \le 0.05\,\text{KB/s}$ OLS slope; real physical hardware and 24-hour soak validation ongoing in M18.5), and zero Mach port/file descriptor leaks in unit testing.
-- 🔒 **Privacy & Diagnostics**: Tiered diagnostic bundle generation with automated redaction of usernames, process names, and system serials.
+- **428 Automated Tests Passing on `macos-15` Swift 6.1.2 CI** across all 5 packages (`362` Swift Testing + `66` XCTest), plus **31 opt-in hardware & release-bundle acceptance tests** (`RUN_HARDWARE_TESTS=1` / `RUN_RELEASE_ARTIFACT_TESTS=1`).
+- **4 Release Executables Built in CI:** `AudioRouterCLI`, `AudioRouterApp`, `MasterDirectorCLI`, and `MasterDirectorApp` compile cleanly under `-c release` with Swift 6 strict concurrency enabled.
+- **Zero Kernel Extensions & Strict Privacy Boundaries:** SIP stays enabled; the companion MV3 `SafariExtension` requests only `"tabs"` permission (verified by automated security audit tests—zero DOM scraping, zero content scripts, loopback-only IPC).
 
 ---
 
-## Architectural Signal Flow
+## Unified Architecture
+
+![MasterDirector 5-Package Unified Architecture](docs/assets/master_director_topology.svg)
 
 ```mermaid
-graph TD
-    subgraph UserSpaceApplications ["Applications (macOS User Space)"]
-        App1["Spotify / Music (PID 1024)"]
-        App2["Safari Web Content (PID 2048)"]
-        App3["DAW / Video Player (PID 4096)"]
+flowchart TB
+    subgraph SUBSYSTEMS["Four Domain Routing Packages (Swift 6 Strict Concurrency)"]
+        AR["AudioRouter (Beta)<br/>Core Audio Process Taps · 1→N / N→1 Matrix<br/>Lock-Free Ring Buffers · SIMD DSP · Limiter"]
+        VR["VisualRouter (Alpha)<br/>ScreenCaptureKit · CVPixelBuffer Zero-Copy<br/>Metal Pipeline · Multi-Format Recording"]
+        CR["ControlRouter (Alpha)<br/>HID/MIDI Interception · Ballistics Kernel<br/>Rotary Integrator · Macro Sequencer"]
+        SR["StreamRouter (Alpha)<br/>VideoToolbox Codecs · NDI / SRT / WebRTC / RTMP<br/>ABR Rate Control · FEC · Jitter Buffer"]
     end
 
-    subgraph NativeCoreAudio ["macOS Core Audio HAL (Driverless)"]
-        Tap1["AudioHardwareCreateProcessTap (App1)"]
-        Tap2["AudioHardwareCreateProcessTap (App2)"]
-        Tap3["AudioHardwareCreateProcessTap (App3)"]
+    subgraph ORCH["MasterDirector Orchestrator Package"]
+        CONDUITS["MasterDirectorConduits<br/>Zero-Copy Bridges &amp; Cross-Engine Modulation"]
+        CLOCK["MasterDirectorClock<br/>Unified Master Clock &amp; Lip-Sync Servo"]
+        REMOTE["MasterStudioRemoteServer<br/>Zero-Dep NWListener HTTP + 60Hz VU Console"]
+        UI["MasterDirectorUI &amp; CLI<br/>SwiftUI Studio Cockpit &amp; Headless Runner"]
     end
 
-    subgraph AudioRouterEngine ["AudioRouter Engine & DSP Pipeline"]
-        Matrix["Routing Matrix (Non-blocking Ring Buffers)"]
-        SRC["Sample Rate Converter & Clock Resynchronizer"]
-        Faders["Atomic Volume Faders & Peak Metering"]
-    end
+    AR --> CONDUITS
+    VR --> CONDUITS
+    CR --> CONDUITS
+    SR --> CONDUITS
+    CONDUITS <--> CLOCK
+    CONDUITS <--> REMOTE
+    CLOCK --> UI
+    REMOTE --> UI
 
-    subgraph HardwareOutputs ["Hardware Outputs"]
-        Out1["AirPods Pro / Bluetooth (AAC 48 kHz)"]
-        Out2["USB Studio Interface (24-bit 96 kHz)"]
-        Out3["Built-In Retina Speakers (44.1 kHz)"]
-    end
+    classDef audio fill:#064e3b,stroke:#34d399,color:#d1fae5
+    classDef visual fill:#0c4a6e,stroke:#38bdf8,color:#e0f2fe
+    classDef ctrl fill:#451a03,stroke:#f59e0b,color:#fef3c7
+    classDef stream fill:#2e1065,stroke:#a78bfa,color:#ede9fe
+    classDef orch fill:#1e293b,stroke:#94a3b8,color:#f1f5f9
 
-    App1 --> Tap1
-    App2 --> Tap2
-    App3 --> Tap3
-
-    Tap1 --> Matrix
-    Tap2 --> Matrix
-    Tap3 --> Matrix
-
-    Matrix --> Faders
-    Faders --> SRC
-
-    SRC --> Out1
-    SRC --> Out2
-    SRC --> Out3
+    class AR audio
+    class VR visual
+    class CR ctrl
+    class SR stream
+    class CONDUITS,CLOCK,REMOTE,UI orch
 ```
 
 ---
 
-## System Requirements
+## Subsystem Maturity & CI Verification
 
-| Component | Minimum Specification | Recommended |
-| :--- | :--- | :--- |
-| **Architecture** | Apple Silicon (M1, M2, M3, M4) | M1 Pro / M2 / M3 / M4 |
-| **Operating System** | macOS 14.2 Sonoma | macOS 14.5+ or macOS 15+ Sequoia |
-| **Permissions** | Screen & System Audio Recording, Microphone | Standard user permissions |
-| **System Integrity Protection (SIP)** | **Enabled (Default)** | **Enabled (Never requires disabling SIP)** |
+Every number below is empirically observed from GitHub Actions **`macos-15` ARM64 (Apple Swift `6.1.2`)** CI runs across all 5 packages:
+
+![Verified macOS 15 Swift 6.1.2 CI Scorecard](docs/assets/verification_matrix.svg)
+
+| Package / Component | Maturity | Source Files / LOC | CI Tests Passed | Release Binaries | Scope & Current Capabilities |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **[`AudioRouter/`](AudioRouter/)** | **Beta** | `141` / `21,777` | **`362`** *(+31 opt-in hw/DMG)* | `AudioRouterCLI`, `AudioRouterApp` | Driverless per-app Core Audio tap routing, 1→N / N→1 graph compiler, SIMD DSP, brickwall limiter, mock/deterministic runtime, SwiftUI Mixer & Graph views |
+| **[`VisualRouter/`](VisualRouter/)** | **Alpha** | `35` / `4,245` | **`14 / 14`** | 6 Swift libraries | ScreenCaptureKit capture abstractions, zero-copy `CVPixelBuffer` Metal pipeline, `Sendable` `CIContext` screenshot capture, display enumerator |
+| **[`ControlRouter/`](ControlRouter/)** | **Alpha** | `28` / `2,639` | **`17 / 17`** | 5 Swift libraries | HID/MIDI event interception, signal conditioner, ballistics kernel, rotary integrator, macro sequencer, thread-safe modulation matrix |
+| **[`StreamRouter/`](StreamRouter/)** | **Alpha** | `22` / `2,705` | **`18 / 18`** | 5 Swift libraries | VideoToolbox encoder wrappers, NDI/SRT/WebRTC/RTMP/AES67 transport framing, ABR rate control, FEC, jitter buffer & A/V sync math |
+| **[`MasterDirector/`](MasterDirector/)** | **Alpha** | `18` / `2,872` | **`17 / 17`** | `MasterDirectorCLI`, `MasterDirectorApp` | Cross-engine zero-copy conduits, unified master clock & lip-sync servo, embedded `NWListener` remote web touch console (`MasterStudioRemoteServer`), studio UI |
+| **[`SafariExtension/`](SafariExtension/)** | **Beta** | `2` files | Covered in `AudioRouterAppTests` | MV3 WebExtension | Privacy-minimal tab-audio metadata companion (`tabs` permission only, zero DOM/page scripts, loopback-only JSON-RPC) |
 
 ---
 
-## Installation
+## Quick Start (Build & Test)
 
-### Method 1: Drag-and-Drop Disk Image (Recommended)
+### Prerequisites
+- **macOS 14.2+ (Apple Silicon)** with **Xcode 16+ / Swift 6.0+** (`swift --version` ≥ `6.0`).
+- **SIP stays enabled** (zero `.kext` / `.dext` installation).
 
-1. Download the latest release disk image: [`AudioRouter-1.0.0.dmg`](dist/AudioRouter-1.0.0.dmg).
-2. Open the DMG and drag `AudioRouter.app` into `/Applications`.
-3. Launch `AudioRouter` from `/Applications` or Spotlight (`⌘Space`).
-4. Follow the first-launch onboarding guide to grant macOS **Screen & System Audio Recording** authorization (required by Core Audio process taps).
-
-### Method 2: Building from Source
+### Run Tests Across All 5 Packages
 
 ```bash
-# Clone the repository
-git clone https://github.com/audiorouter/audiorouter.git
-cd audiorouter
+git clone https://github.com/malikarpit/master-director.git
+cd master-director
 
-# Run complete test verification (199 tests across 51 suites)
-swift test
-
-# Build and package the production DMG
-./AudioRouter/scripts/build_dist.sh
-
-# The signed release app and DMG will be in:
-# - build/release/AudioRouter.app
-# - dist/AudioRouter-1.0.0.dmg
+# Test each package independently (deterministic / mock suites — zero hardware required)
+(cd AudioRouter    && swift test --parallel)
+(cd ControlRouter  && swift test --parallel)
+(cd VisualRouter   && swift test --parallel)
+(cd StreamRouter   && swift test --parallel)
+(cd MasterDirector && swift test --parallel)
 ```
 
----
-
-## Command Line Interface (CLI)
-
-AudioRouter ships with a standalone CLI binary (`AudioRouterCLI`) for terminal automation and headless servers:
+### Build Release Executables
 
 ```bash
-# List all active audio hardware and discoverable processes
-audiorouter list
+# AudioRouter CLI & macOS App
+(cd AudioRouter && swift build -c release --product AudioRouterCLI && swift build -c release --product AudioRouterApp)
 
-# Create a route from Spotify to AirPods Pro
-audiorouter route create --from "com.spotify.client" --to "AirPods Pro"
+# MasterDirector Studio CLI & macOS App
+(cd MasterDirector && swift build -c release --product MasterDirectorCLI && swift build -c release --product MasterDirectorApp)
+```
 
-# Set route gain to -6.0 dB
-audiorouter route volume --id "route-1" --gain -6.0
+### Opt-In Physical Hardware & Release Bundle Verification (Local Developer Mac Only)
 
-# Mute/unmute route
-audiorouter route mute --id "route-1" --toggle
+Hardware-dependent Core Audio (`coreaudiod` crash recovery, sleep/wake re-arming, live 1→N / N→1 hardware taps, soak tests) and signed DMG tests are cleanly gated so headless CI stays deterministic. On a local Mac with **Screen & System Audio Recording** TCC permission granted:
 
-# Export diagnostic bundle with automatic privacy redaction
-audiorouter diagnostics export --output ~/Desktop/audiorouter-diag.json
+```bash
+cd AudioRouter
+RUN_HARDWARE_TESTS=1 swift test
 ```
 
 ---
 
-## Verification & Test Provenance
+## Known Limitations & Roadmap to v1.0
 
-AudioRouter's reliability is verified through a cumulative 199-test regression and acceptance ledger:
+This release is intentionally versioned **`v0.4.0-beta`** to reflect honest engineering maturity:
 
-```text
-Phase      Scope                                  Suites   Tests    Status
-──────────────────────────────────────────────────────────────────────────
-M6–M10    Core Audio Hardening & Real-Time Safety     8      24     ✅ PASS
-M11       Core API Facade & Contracts                 2       8     ✅ PASS
-M12       Mixer UI & Telemetry Isolation              4      25     ✅ PASS
-M13       Graph Routing UI & Viewport Engine          5      22     ✅ PASS
-M14       Safari Integration & Granular Tab Taps      4      20     ✅ PASS
-M15       Profiles, Persistence & Automation          4      20     ✅ PASS
-M16       Production Hardening & Diagnostics          6      24     ✅ PASS
-M17       Packaging, Code Signing & Distribution      6      21     ✅ PASS
-M18       Release Candidate Real-World Validation    10      25     ✅ PASS
-M19       Production Release Acceptance & Smoke       2      10     ✅ PASS
-──────────────────────────────────────────────────────────────────────────
-TOTAL     Cumulative Ledger                          51     199     ✅ 100% PASS
-```
+1. **Physical Hardware & Long-Duration Soak Validation:** `AudioRouter`'s 362 CI tests validate deterministic DSP math, graph compilation, simulated HAL failure/reconnection, and UI parity; full 24-hour multi-device physical Bluetooth/USB/DAC soak testing requires interactive macOS TCC permissions on physical hardware (`RUN_HARDWARE_TESTS=1`).
+2. **Alpha Subsystem Hardware Integration:** `VisualRouter`, `ControlRouter`, `StreamRouter`, and `MasterDirector` compile cleanly under Swift 6 strict concurrency and pass all 66 unit/stress/network tests (including live loopback HTTP/telemetry dispatch via `MasterStudioRemoteServer`), while live external hardware capture (multi-camera Metal compositing, physical MIDI surfaces, live SRT/NDI ingest endpoints) remains under active integration toward `v1.0`.
+3. **Code Signing & Apple Notarization:** `AudioRouter/scripts/notarize_release.sh` supports Apple Developer ID signing and notarization via environment variables (`APPLE_ID`, `NOTARY_PASSWORD`, `TEAM_ID`); pre-built notarized `.dmg` installers are deferred until the `v1.0` milestone.
 
 ---
 
-## Security & Privacy Commitment
+## Architecture Specifications & Docs
 
-- **Zero Kernel Extensions**: We believe audio tools have no business in ring-0 kernel space. AudioRouter is 100% user space.
-- **Hardened Runtime**: Signed with Apple Hardened Runtime, audited with zero development debugging entitlements (`get-task-allow` absent).
-- **Safari Privacy Boundary**: The AudioRouter Safari Companion extracts **only** tab identifiers and titles for distinguishability. It possesses **zero DOM access, zero page content inspection, zero URL tracking, and transmits zero audio data**.
-- **Privacy Redactor**: Built-in diagnostics scrub PII, usernames, machine serials, and process arguments before diagnostic logs are exported.
+Selected system specifications live in [`docs/`](docs/):
 
----
-
-## Contributing
-
-We welcome community contributions! Please read our [Contributing Guidelines](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before submitting pull requests.
+- [`docs/AUDIO_ROUTER_SYSTEM_ARCHITECTURE.md`](docs/AUDIO_ROUTER_SYSTEM_ARCHITECTURE.md) — Complete AudioRouter engine, DSP, graph, and safety architecture
+- [`docs/07_System_Architecture.md`](docs/07_System_Architecture.md) — End-to-end layered system architecture
+- [`docs/10_Audio_Architecture.md`](docs/10_Audio_Architecture.md) — Real-time lock-free audio thread & Core Audio HAL architecture
+- [`docs/14_Graph_Model.md`](docs/14_Graph_Model.md) — Canonical routing graph, topology validation & revision monotonicity
+- [`docs/28_Testing_Strategy.md`](docs/28_Testing_Strategy.md) — Deterministic simulation vs. physical hardware verification matrix
 
 ---
 
-## License
+## Security, Contributing & License
 
-AudioRouter is open-source software licensed under the [MIT License](LICENSE).
+- **Security & Contributing:** See [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- **License:** Released under the [MIT License](LICENSE).
