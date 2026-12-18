@@ -10,7 +10,7 @@ public final class AppEnvironment: ObservableObject {
     public let engine: any AudioRouterEngine
     public let viewModel: MixerViewModel
     public let graphViewModel: GraphViewModel
-    private var observerTask: Task<Void, Never>?
+    private nonisolated(unsafe) var activeObserver: (any NSObjectProtocol)?
 
     public init(engine: (any AudioRouterEngine)? = nil) {
         let liveEngine = engine ?? DefaultAudioRouterEngine.live()
@@ -21,14 +21,19 @@ public final class AppEnvironment: ObservableObject {
     }
 
     deinit {
-        observerTask?.cancel()
+        if let activeObserver {
+            NotificationCenter.default.removeObserver(activeObserver)
+        }
     }
 
     private func setupActiveObserver() {
-        observerTask = Task { @MainActor [weak self] in
-            for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
-                guard let self else { break }
-                await self.refreshPermissions()
+        activeObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                await self?.refreshPermissions()
             }
         }
     }
