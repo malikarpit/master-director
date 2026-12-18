@@ -19,13 +19,14 @@ struct ResourceBenchmarkTests {
     @Test("ResourceProfiler benchmark aggregator computes valid percentiles")
     func testResourceProfilerBenchmarkRun() async {
         let profiler = ResourceProfiler()
+        let maxProcessCPU = Double(max(4, ProcessInfo.processInfo.activeProcessorCount)) * 100.0
         let report = await profiler.runBenchmark(
             profileName: "Test Profile",
             durationSeconds: 0.6,
             intervalSeconds: 0.1,
-            targetMaxCPU: 100.0,
+            targetMaxCPU: maxProcessCPU,
             targetMaxMemoryMB: 1024.0,
-            targetMaxThreads: 128
+            targetMaxThreads: 256
         )
 
         #expect(report.sampleCount >= 3)

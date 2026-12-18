@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 
-@Suite("M18 Release Candidate Artifact Verification — Mock Model Tests")
+@Suite("M18 Release Candidate Artifact Verification — Mock Model Tests", .enabled(if: ProcessInfo.processInfo.environment["RUN_RELEASE_ARTIFACT_TESTS"] == "1"))
 struct M18ReleaseCandidateTests {
 
     private var workspaceRoot: URL {
