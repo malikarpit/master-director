@@ -1,0 +1,49 @@
+name: MasterDirector CI (macOS 15 · Swift 6)
+
+on:
+  push:
+    branches: [main, 'release/**']
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+jobs:
+  swift-packages:
+    name: Build & Test (${{ matrix.package }})
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - AudioRouter
+          - ControlRouter
+          - VisualRouter
+          - StreamRouter
+          - MasterDirector
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Swift toolchain
+        run: |
+          xcode-select -p
+          swift --version
+
+      - name: Run Swift 6 tests (${{ matrix.package }})
+        working-directory: ${{ matrix.package }}
+        run: swift test --parallel
+
+      - name: Build release executables (AudioRouter)
+        if: matrix.package == 'AudioRouter'
+        working-directory: AudioRouter
+        run: |
+          swift build -c release --product AudioRouterCLI
+          swift build -c release --product AudioRouterApp
+
+      - name: Build release executables (MasterDirector)
+        if: matrix.package == 'MasterDirector'
+        working-directory: MasterDirector
+        run: |
+          swift build -c release --product MasterDirectorCLI
+          swift build -c release --product MasterDirectorApp

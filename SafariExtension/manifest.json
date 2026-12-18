@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "AudioRouter Safari Companion",
+  "version": "1.0.0",
+  "description": "Supplies granular browser tab identities to AudioRouter without inspecting page content.",
+  "permissions": [
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
+}

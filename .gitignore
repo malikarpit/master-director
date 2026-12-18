@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift Package Manager & Xcode
+.build/
+.build-work/
+*.log
+.swiftpm/
+DerivedData/
+*.xcuserstate
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Local binaries, release artifacts & archives
+AudioRouter/main
+main
+*.o
+*.a
+*.dylib
+build/
+dist/
+archive/
+*.dmg
+*.zip
+
+# AI assistant & IDE local state
+.agents/
+.vscode/
+.idea/

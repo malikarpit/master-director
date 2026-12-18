@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>com.audiorouter.app</string>
+    <key>CFBundleName</key>
+    <string>AudioRouter</string>
+    <key>CFBundleDisplayName</key>
+    <string>AudioRouter</string>
+    <key>CFBundleExecutable</key>
+    <string>AudioRouter</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.2</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSUIElement</key>
+    <false/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>AudioRouter requests audio input access to route microphone sources.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>AudioRouter requires screen and system audio recording authorization to capture and route application audio streams via Core Audio process taps.</string>
+</dict>
+</plist>
